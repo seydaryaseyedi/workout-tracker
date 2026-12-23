@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طراح برنامه تمرینی</title>
+
+  <!-- فونت فارسی Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            vazir: ['Vazirmatn', 'sans-serif'],
+          },
+          colors: {
+            brandBg: '#0b1120',
+            brandCard: '#0f172a',
+            brandSurface: '#1e293b',
+            brandEmerald: '#10b981',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 88%, rgba(56, 189, 248, 0.08), transparent 38%);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+
+    .modal-pop {
+      animation: modalPop 0.18s ease-out forwards;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm 10mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        background-image: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+      }
+
+      .print-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-row {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #e2e8f0 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-dark {
+        color: #0f172a !important;
+      }
+
+      .print-muted {
+        color: #475569 !important;
+      }
+
+      .print-badge {
+        background: #ecfdf5 !important;
+        color: #047857 !important;
+        border-color: #10b981 !important;
+      }
+
+      .page-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      input, textarea, select {
+        border-color: #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- اعلان سفارشی (Toast) بدون alert() -->
+  <div id="toastBox" role="status" aria-live="polite"
+    class="no-print hidden fixed top-5 left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md px-5 py-3.5 rounded-2xl shadow-2xl border border-emerald-400/70 bg-emerald-500 text-slate-950 text-sm font-extrabold flex items-center gap-3 backdrop-blur-md">
+    <span class="w-2.5 h-2.5 rounded-full bg-slate-950 shrink-0"></span>
+    <span id="toastText">انجام شد.</span>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6">
+
+    <!-- هدر اختصاصی چاپ / PDF -->
+    <div class="print-only-header border-b-2 border-slate-900 pb-4 mb-4">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h1 id="printPlanTitle" class="text-2xl font-black text-slate-900">برنامه تمرینی اختصاصی</h1>
+          <p id="printClientMeta" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+        <div id="printDateMeta" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-300 px-3 py-1.5 rounded-xl"></div>
+      </div>
+    </div>
+
+    <!-- هدر اصلی -->
+    <header class="no-print bg-[#0f172a] border border-[#1e293b] rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          پنل طراحی و مقایسه پیشرفت
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">طراح برنامه تمرینی</h1>
+        <p class="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-2xl">
+          تمامی روزها خالی آماده هستند تا هر حرکت را خودتان بنویسید، رکوردهای واقعی (ست، تکرار، وزنه) را ثبت کنید و با جلسه قبل، هفته گذشته یا ماه گذشته مقایسه نمایید.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button type="button" id="openHistoryModalBtn"
+          class="px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          تاریخچه و پشتیبان‌گیری
+        </button>
+
+        <button type="button" id="copyPlanBtn"
+          class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+          </svg>
+          <span id="copyPlanLabel">کپی متن برنامه</span>
+        </button>
+
+        <button type="button" id="printPlanBtn"
+          class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          چاپ / PDF
+        </button>
+
+        <button type="button" id="openResetModalBtn"
+          class="px-4 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+          برنامه جدید
+        </button>
+      </div>
+    </header>
+
+    <!-- اطلاعات کلی برنامه و نوار خلاصه آماری -->
+    <section class="print-card bg-[#0f172a] border border-[#1e293b] rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="clientNameInput" class="block text-xs font-bold text-slate-300 mb-1.5">نام شاگرد</label>
+          <input type="text" id="clientNameInput" placeholder="نام شاگرد را بنویسید"
+            class="w-full bg-slate-950/85 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition" />
+        </div>
+        <div>
+          <label for="planTitleInput" class="block text-xs font-bold text-slate-300 mb-1.5">عنوان برنامه / فاز</label>
+          <input type="text" id="planTitleInput" placeholder="عنوان برنامه را بنویسید"
+            class="w-full bg-slate-950/85 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition" />
+        </div>
+        <div>
+          <label for="coachNoteInput" class="block text-xs font-bold text-slate-300 mb-1.5">یادداشت کلی مربی</label>
+          <input type="text" id="coachNoteInput" placeholder="یادداشت کوتاه"
+            class="w-full bg-slate-950/85 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition" />
+        </div>
+      </div>
+
+      <!-- نوار خلاصه آماری (Top Summary Strip) -->
+      <div id="summaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    </section>
+
+    <!-- تب‌های ۷ روز هفته -->
+    <nav class="no-print bg-[#0f172a] border border-[#1e293b] rounded-2xl p-2.5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="dayTabsContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0"></div>
+      <button type="button" id="viewAllToggleBtn"
+        class="shrink-0 px-4 py-2 rounded-xl border border-slate-700 bg-slate-950/80 hover:border-emerald-500/50 text-xs sm:text-sm font-extrabold text-emerald-300 transition cursor-pointer">
+        مشاهده همه روزها
+      </button>
+    </nav>
+
+    <!-- کانتینر کارت‌های روزها -->
+    <main id="daysContainer" class="space-y-6"></main>
+
+    <footer class="no-print text-center text-xs text-slate-500 py-3">
+      تمامی حرکات و تاریخچه جلسات به‌صورت دائمی در حافظه مرورگر (<span dir="ltr">localStorage</span>) ذخیره می‌شوند. برای اطمینان از عدم از دست رفتن داده‌های چندماهه، از دکمه «تاریخچه و پشتیبان‌گیری» فایل JSON دانلود کنید.
+    </footer>
+  </div>
+
+  <!-- مودال تاریخچه و پشتیبان‌گیری -->
+  <div id="historyModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
+    <div class="modal-pop bg-[#0f172a] border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-white">تاریخچه و پشتیبان‌گیری</h2>
+          <p id="historyModalSubtitle" class="text-xs text-slate-400 mt-1">مدیریت رکوردهای ذخیره‌شده و پشتیبان‌گیری دائمی JSON</p>
+        </div>
+        <button type="button" id="closeHistoryModalBtn"
+          class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer" aria-label="بستن">
+          ✕
+        </button>
+      </div>
+
+      <!-- دکمه‌های Export / Import پشتیبان -->
+      <div class="p-4 sm:px-6 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center gap-3">
+        <button type="button" id="exportBackupBtn"
+          class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          دانلود فایل پشتیبان JSON
+        </button>
+
+        <label for="importBackupInput"
+          class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+          </svg>
+          بازیابی از فایل
+          <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+
+      <!-- لیست تاریخچه گروه‌بندی‌شده بر اساس روز -->
+      <div id="historyModalList" class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- مودال تأیید «برنامه جدید» -->
+  <div id="resetConfirmModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="modal-pop bg-[#0f172a] border border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-5">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"></path>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-lg font-extrabold text-white">پاک‌سازی برنامه جاری</h3>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            انتخاب کنید فقط روز فعال خالی شود یا کل هفته. تاریخچه ذخیره‌شده جلسات قبلی شما کاملاً امن باقی می‌ماند.
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" id="resetActiveDayBtn"
+          class="w-full py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-extrabold text-sm transition cursor-pointer">
+          فقط روز فعال خالی شود
+        </button>
+        <button type="button" id="resetAllDaysBtn"
+          class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm transition cursor-pointer">
+          کل هفته خالی شود (حفظ تاریخچه)
+        </button>
+        <button type="button" id="cancelResetBtn"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition cursor-pointer">
+          انصراف
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // کلیدهای ذخیره‌سازی دائمی
+      const STORAGE_KEY_PLAN = 'persian_gym_builder_plan_v2';
+      const STORAGE_KEY_HISTORY = 'persian_gym_builder_history_v2';
+
+      const DAYS_META = [
+        { key: 'sat', label: 'شنبه' },
+        { key: 'sun', label: 'یکشنبه' },
+        { key: 'mon', label: 'دوشنبه' },
+        { key: 'tue', label: 'سه‌شنبه' },
+        { key: 'wed', label: 'چهارشنبه' },
+        { key: 'thu', label: 'پنج‌شنبه' },
+        { key: 'fri', label: 'جمعه' },
+      ];
+
+      function createId(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function toPersianDigits(val) {
+        return String(val).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatDateFa(dateISO) {
+        try {
+          const dt = new Date(`${dateISO}T12:00:00`);
+          if (Number.isNaN(dt.getTime())) return dateISO;
+          return new Intl.DateTimeFormat('fa-IR').format(dt);
+        } catch {
+          return dateISO;
+        }
+      }
+
+      function parseNumericVal(val) {
+        const match = String(val ?? '').match(/(\d+(\.\d+)?)/);
+        return match ? parseFloat(match[1]) : 0;
+      }
+
+      // ایجاد برنامه کاملاً خالی (صفر حرکت پیش‌فرض)
+      function createEmptyPlan() {
+        return {
+          clientName: '',
+          planTitle: '',
+          coachNote: '',
+          days: DAYS_META.map(meta => ({
+            key: meta.key,
+            label: meta.label,
+            isRest: false,
+            movements: [],
+          })),
+        };
+      }
+
+      function normalizeMovement(mv) {
+        return {
+          id: mv && mv.id ? String(mv.id) : createId('mv'),
+          name: String((mv && mv.name) ?? ''),
+          sets: String((mv && mv.sets) ?? ''),
+          reps: String((mv && mv.reps) ?? ''),
+          rest: String((mv && mv.rest) ?? ''),
+          doneSets: String((mv && mv.doneSets) ?? ''),
+          doneReps: String((mv && mv.doneReps) ?? ''),
+          doneWeight: String((mv && mv.doneWeight) ?? ''),
+        };
+      }
+
+      function normalizePlan(raw) {
+        if (!raw || typeof raw !== 'object') return createEmptyPlan();
+        const rawDays = Array.isArray(raw.days) ? raw.days : [];
+        const days = DAYS_META.map((meta, idx) => {
+          const found = rawDays.find(d => d && (d.key === meta.key || d.id === meta.key)) || rawDays[idx] || {};
+          const rawMovements = Array.isArray(found.movements) ? found.movements : [];
+          return {
+            key: meta.key,
+            label: meta.label,
+            isRest: Boolean(found.isRest),
+            movements: rawMovements.map(normalizeMovement),
+          };
+        });
+        return {
+          clientName: String(raw.clientName ?? ''),
+          planTitle: String(raw.planTitle ?? ''),
+          coachNote: String(raw.coachNote ?? ''),
+          days,
+        };
+      }
+
+      function normalizeHistory(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw
+          .filter(item => item && typeof item === 'object' && item.dayKey && item.dateISO)
+          .map(item => ({
+            id: item.id ? String(item.id) : createId('snap'),
+            dayKey: String(item.dayKey),
+            dateISO: String(item.dateISO),
+            dateFa: item.dateFa ? String(item.dateFa) : formatDateFa(String(item.dateISO)),
+            movements: Array.isArray(item.movements) ? item.movements.map(normalizeMovement) : [],
+          }))
+          .sort((a, b) => b.dateISO.localeCompare(a.dateISO) || b.id.localeCompare(a.id));
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch {
+          // خطای حافظه
+        }
+      }
+
+      // وضعیت برنامه
+      let plan = normalizePlan(loadJSON(STORAGE_KEY_PLAN, createEmptyPlan()));
+      let historySnapshots = normalizeHistory(loadJSON(STORAGE_KEY_HISTORY, []));
+      let activeDayKey = 'sat';
+      let showAllDays = false;
+
+      // انتخاب مقایسه و تاریخ پیش‌فرض به ازای هر روز
+      const compareModeByDay = {};
+      const logDateByDay = {};
+      DAYS_META.forEach(d => {
+        compareModeByDay[d.key] = 'last';
+        logDateByDay[d.key] = getTodayISO();
+      });
+
+      // Toast notification
+      const toastBox = document.getElementById('toastBox');
+      const toastText = document.getElementById('toastText');
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        toastText.textContent = msg;
+        toastBox.className = isError
+          ? 'no-print fixed top-5 left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md px-5 py-3.5 rounded-2xl shadow-2xl border border-rose-400/70 bg-rose-600 text-white text-sm font-extrabold flex items-center gap-3 backdrop-blur-md'
+          : 'no-print fixed top-5 left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md px-5 py-3.5 rounded-2xl shadow-2xl border border-emerald-400/70 bg-emerald-500 text-slate-950 text-sm font-extrabold flex items-center gap-3 backdrop-blur-md';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.add('hidden');
+        }, 2800);
+      }
+
+      // المان‌های DOM
+      const clientNameInput = document.getElementById('clientNameInput');
+      const planTitleInput = document.getElementById('planTitleInput');
+      const coachNoteInput = document.getElementById('coachNoteInput');
+      const summaryStrip = document.getElementById('summaryStrip');
+      const dayTabsContainer = document.getElementById('dayTabsContainer');
+      const viewAllToggleBtn = document.getElementById('viewAllToggleBtn');
+      const daysContainer = document.getElementById('daysContainer');
+
+      const openHistoryModalBtn = document.getElementById('openHistoryModalBtn');
+      const historyModal = document.getElementById('historyModal');
+      const closeHistoryModalBtn = document.getElementById('closeHistoryModalBtn');
+      const historyModalSubtitle = document.getElementById('historyModalSubtitle');
+      const historyModalList = document.getElementById('historyModalList');
+      const exportBackupBtn = document.getElementById('exportBackupBtn');
+      const importBackupInput = document.getElementById('importBackupInput');
+
+      const copyPlanBtn = document.getElementById('copyPlanBtn');
+      const copyPlanLabel = document.getElementById('copyPlanLabel');
+      const printPlanBtn = document.getElementById('printPlanBtn');
+
+      const openResetModalBtn = document.getElementById('openResetModalBtn');
+      const resetConfirmModal = document.getElementById('resetConfirmModal');
+      const resetActiveDayBtn = document.getElementById('resetActiveDayBtn');
+      const resetAllDaysBtn = document.getElementById('resetAllDaysBtn');
+      const cancelResetBtn = document.getElementById('cancelResetBtn');
+
+      // توابع تاریخچه و انتخاب اسنپ‌شات مقایسه
+      function getDaySnapshots(dayKey) {
+        return historySnapshots.filter(s => s.dayKey === dayKey);
+      }
+
+      function findClosestSnapshotByDaysAgo(daySnaps, targetDaysAgo, refDateISO) {
+        if (!daySnaps.length) return null;
+        const refMs = new Date(`${refDateISO}T12:00:00`).getTime();
+        const targetMs = refMs - targetDaysAgo * 86400000;
+        let best = daySnaps[0];
+        let bestDiff = Math.abs(new Date(`${best.dateISO}T12:00:00`).getTime() - targetMs);
+
+        for (let i = 1; i < daySnaps.length; i++) {
+          const snapMs = new Date(`${daySnaps[i].dateISO}T12:00:00`).getTime();
+          const diff = Math.abs(snapMs - targetMs);
+          if (diff < bestDiff) {
+            best = daySnaps[i];
+            bestDiff = diff;
+          }
+        }
+        return best;
+      }
+
+      function resolveComparisonSnapshot(dayKey) {
+        const daySnaps = getDaySnapshots(dayKey);
+        if (!daySnaps.length) return null;
+        const mode = compareModeByDay[dayKey] || 'last';
+        const refISO = logDateByDay[dayKey] || getTodayISO();
+
+        if (mode === 'last') {
+          return daySnaps[0];
+        }
+        if (mode === 'week') {
+          return findClosestSnapshotByDaysAgo(daySnaps, 7, refISO);
+        }
+        if (mode === 'month') {
+          return findClosestSnapshotByDaysAgo(daySnaps, 30, refISO);
+        }
+        return daySnaps.find(s => s.id === mode) || daySnaps[0];
+      }
+
+      function computeMovementVolume(mv) {
+        const s = Math.max(0, parseFloat(mv.doneSets) || 0);
+        const r = Math.max(0, parseNumericVal(mv.doneReps));
+        const w = Math.max(0, parseFloat(mv.doneWeight) || 0);
+        return Math.round(s * r * w);
+      }
+
+      function computeDayStats(movements) {
+        let plannedSets = 0;
+        let doneSets = 0;
+        let totalVolume = 0;
+        movements.forEach(mv => {
+          plannedSets += Math.max(0, parseFloat(mv.sets) || 0);
+          doneSets += Math.max(0, parseFloat(mv.doneSets) || 0);
+          totalVolume += computeMovementVolume(mv);
+        });
+        return {
+          plannedSets: Number(plannedSets.toFixed(1)),
+          doneSets: Number(doneSets.toFixed(1)),
+          totalVolume: Math.round(totalVolume),
+        };
+      }
+
+      function makeDeltaBadge(diff, unit) {
+        if (diff > 0) {
+          return `<span dir="ltr" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold">+${diff} ${unit}</span>`;
+        }
+        if (diff < 0) {
+          return `<span dir="ltr" class="px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-extrabold">${diff} ${unit}</span>`;
+        }
+        return `<span dir="ltr" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold">= 0 ${unit}</span>`;
+      }
+
+      function getMovementDelta(dayKey, mv) {
+        const snap = resolveComparisonSnapshot(dayKey);
+        if (!snap) return { html: '', plain: '' };
+
+        const normName = (mv.name || '').trim().toLowerCase();
+        const prev = normName
+          ? snap.movements.find(m => (m.name || '').trim().toLowerCase() === normName)
+          : null;
+        const matched = prev || snap.movements.find(m => m.id === mv.id);
+        if (!matched) return { html: '', plain: '' };
+
+        const curS = parseFloat(mv.doneSets) || 0;
+        const prevS = parseFloat(matched.doneSets) || 0;
+        const curR = parseNumericVal(mv.doneReps);
+        const prevR = parseNumericVal(matched.doneReps);
+        const curW = parseFloat(mv.doneWeight) || 0;
+        const prevW = parseFloat(matched.doneWeight) || 0;
+
+        const curV = computeMovementVolume(mv);
+        const prevV = computeMovementVolume(matched);
+
+        const dS = Number((curS - prevS).toFixed(1));
+        const dR = Number((curR - prevR).toFixed(1));
+        const dW = Number((curW - prevW).toFixed(1));
+        const dV = curV - prevV;
+
+        const html = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-400">مقایسه با ${escapeHtml(snap.dateFa)}:</span>
+            ${makeDeltaBadge(dS, 'ست')}
+            ${makeDeltaBadge(dR, 'تکرار')}
+            ${makeDeltaBadge(dW, 'kg')}
+            ${(curV > 0 || prevV > 0) ? makeDeltaBadge(dV, 'kg حجم') : ''}
+          </div>
+        `;
+
+        const plain = `[مقایسه با ${snap.dateFa}: ست ${dS > 0 ? '+' + dS : dS} | تکرار ${dR > 0 ? '+' + dR : dR} | وزنه ${dW > 0 ? '+' + dW : dW}kg | حجم ${dV > 0 ? '+' + dV : dV}kg]`;
+        return { html, plain };
+      }
+
+      // به‌روزرسانی فقط هدر چاپ
+      function updatePrintHeader() {
+        document.getElementById('printPlanTitle').textContent = plan.planTitle || 'برنامه تمرینی اختصاصی';
+        document.getElementById('printClientMeta').textContent =
+          `شاگرد: ${plan.clientName || 'ثبت نشده'}${plan.coachNote ? ' • ' + plan.coachNote : ''}`;
+        document.getElementById('printDateMeta').textContent = `تاریخ: ${formatDateFa(getTodayISO())}`;
+      }
+
+      // نوار خلاصه آماری
+      function renderSummaryStrip() {
+        const targetDays = showAllDays
+          ? plan.days.filter(d => !d.isRest)
+          : plan.days.filter(d => d.key === activeDayKey && !d.isRest);
+
+        let totalPlannedSets = 0;
+        let totalDoneSets = 0;
+        let totalVolume = 0;
+        let refDoneSets = 0;
+        let refVolume = 0;
+        let hasRef = false;
+
+        targetDays.forEach(d => {
+          const st = computeDayStats(d.movements);
+          totalPlannedSets += st.plannedSets;
+          totalDoneSets += st.doneSets;
+          totalVolume += st.totalVolume;
+
+          const snap = resolveComparisonSnapshot(d.key);
+          if (snap) {
+            hasRef = true;
+            const rst = computeDayStats(snap.movements);
+            refDoneSets += rst.doneSets;
+            refVolume += rst.totalVolume;
+          }
+        });
+
+        const diffSets = Number((totalDoneSets - refDoneSets).toFixed(1));
+        const diffVol = Math.round(totalVolume - refVolume);
+
+        summaryStrip.innerHTML = `
+          <div class="print-row bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1">
+            <div class="text-xs text-slate-400 font-semibold">ست‌های برنامه‌ریزی‌شده</div>
+            <div class="print-dark text-xl font-black text-white" dir="ltr">${Number(totalPlannedSets.toFixed(1))}</div>
+            <div class="text-[11px] text-slate-500">${showAllDays ? 'کل هفته' : 'روز فعال'}</div>
+          </div>
+
+          <div class="print-row bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1">
+            <div class="text-xs text-slate-400 font-semibold">ست‌های انجام‌شده</div>
+            <div class="print-dark text-xl font-black text-emerald-400" dir="ltr">${Number(totalDoneSets.toFixed(1))}</div>
+            <div>${hasRef ? makeDeltaBadge(diffSets, 'ست') : '<span class="text-[11px] text-slate-500">بدون مرجع مقایسه</span>'}</div>
+          </div>
+
+          <div class="print-row bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1">
+            <div class="text-xs text-slate-400 font-semibold">حجم کل (Volume)</div>
+            <div class="print-dark text-xl font-black text-sky-300" dir="ltr">${Math.round(totalVolume).toLocaleString('en-US')} kg</div>
+            <div>${hasRef ? makeDeltaBadge(diffVol, 'kg') : '<span class="text-[11px] text-slate-500">بدون مرجع مقایسه</span>'}</div>
+          </div>
+
+          <div class="print-row bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1">
+            <div class="text-xs text-slate-400 font-semibold">رکوردهای تاریخچه</div>
+            <div class="print-dark text-xl font-black text-white" dir="ltr">${historySnapshots.length}</div>
+            <div class="text-[11px] text-emerald-400 font-bold">ذخیره دائمی</div>
+          </div>
+        `;
+      }
+
+      // تب‌های روزها
+      function renderDayTabs() {
+        dayTabsContainer.innerHTML = plan.days.map(day => {
+          const active = !showAllDays && day.key === activeDayKey;
+          const badge = day.isRest ? 'استراحت' : toPersianDigits(day.movements.length);
+          return `
+            <button type="button" data-day-tab="${day.key}"
+              class="day-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                active
+                  ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
+                  : 'bg-slate-950/80 text-slate-300 hover:text-white border border-slate-800'
+              }">
+              ${day.label} <span class="text-[10px] opacity-75">(${badge})</span>
+            </button>
+          `;
+        }).join('');
+
+        viewAllToggleBtn.textContent = showAllDays ? 'نمای تک‌روزی' : 'مشاهده همه روزها';
+        viewAllToggleBtn.className = showAllDays
+          ? 'shrink-0 px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500 text-xs sm:text-sm font-extrabold text-emerald-300 transition cursor-pointer'
+          : 'shrink-0 px-4 py-2 rounded-xl border border-slate-700 bg-slate-950/80 hover:border-emerald-500/50 text-xs sm:text-sm font-extrabold text-emerald-300 transition cursor-pointer';
+      }
+
+      // رندر کارت‌های روزها و حرکات
+      function renderDays() {
+        const visibleDays = showAllDays ? plan.days : plan.days.filter(d => d.key === activeDayKey);
+
+        daysContainer.innerHTML = visibleDays.map((day, dIdx) => {
+          const daySnaps = getDaySnapshots(day.key);
+          const selectedCompare = compareModeByDay[day.key] || 'last';
+          const logDate = logDateByDay[day.key] || getTodayISO();
+
+          const compareOptions = [
+            `<option value="last" ${selectedCompare === 'last' ? 'selected' : ''}>جلسه قبل</option>`,
+            `<option value="week" ${selectedCompare === 'week' ? 'selected' : ''}>هفته گذشته (~۷ روز پیش)</option>`,
+            `<option value="month" ${selectedCompare === 'month' ? 'selected' : ''}>ماه گذشته (~۳۰ روز پیش)</option>`,
+            ...daySnaps.map(snap =>
+              `<option value="${snap.id}" ${selectedCompare === snap.id ? 'selected' : ''}>تاریخ: ${escapeHtml(snap.dateFa)} (${escapeHtml(snap.dateISO)})</option>`
+            ),
+          ].join('');
+
+          const movementsHtml = day.isRest
+            ? `
+              <div class="print-row bg-slate-950/65 border border-dashed border-slate-700 rounded-2xl p-8 text-center space-y-1">
+                <div class="print-dark text-base font-extrabold text-emerald-400">روز استراحت</div>
+                <p class="print-muted text-xs text-slate-400">ریکاوری، خواب کافی و تغذیه متعادل</p>
+              </div>
+            `
+            : day.movements.length === 0
+              ? `
+                <div class="bg-slate-950/65 border border-dashed border-slate-700 rounded-2xl p-8 text-center space-y-2">
+                  <p class="text-sm font-bold text-slate-300">این روز کاملاً خالی است</p>
+                  <p class="text-xs text-slate-500">روی «+ افزودن حرکت» بزنید تا حرکت دلخواهتان را خودتان تایپ کنید.</p>
+                </div>
+              `
+              : `<div class="space-y-4">${day.movements.map((mv, idx) => {
+                  const vol = computeMovementVolume(mv);
+                  const delta = getMovementDelta(day.key, mv);
+
+                  return `
+                    <article class="print-row bg-slate-950/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                      <!-- ردیف نام حرکت و کنترل‌ها -->
+                      <div class="flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 flex-1 min-w-[210px]">
+                          <span class="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-black flex items-center justify-center shrink-0">
+                            ${toPersianDigits(idx + 1)}
+                          </span>
+                          <input type="text" data-day="${day.key}" data-mv="${mv.id}" data-field="name"
+                            value="${escapeHtml(mv.name)}" placeholder="نام حرکت"
+                            class="mv-field flex-1 bg-[#0f172a] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm font-extrabold text-white placeholder-slate-500 focus:outline-none transition" />
+                        </div>
+
+                        <div class="no-print flex items-center gap-1.5">
+                          <button type="button" data-move-day="${day.key}" data-move-id="${mv.id}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}
+                            class="move-mv-btn p-2 rounded-xl bg-[#0f172a] hover:bg-slate-800 border border-slate-700 text-slate-300 disabled:opacity-35 transition cursor-pointer" title="انتقال به بالا">↑</button>
+                          <button type="button" data-move-day="${day.key}" data-move-id="${mv.id}" data-dir="1" ${idx === day.movements.length - 1 ? 'disabled' : ''}
+                            class="move-mv-btn p-2 rounded-xl bg-[#0f172a] hover:bg-slate-800 border border-slate-700 text-slate-300 disabled:opacity-35 transition cursor-pointer" title="انتقال به پایین">↓</button>
+                          <button type="button" data-del-day="${day.key}" data-del-id="${mv.id}"
+                            class="del-mv-btn px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold transition cursor-pointer">حذف</button>
+                        </div>
+                      </div>
+
+                      <!-- بخش برنامه‌ریزی‌شده (Planned) -->
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label class="block text-[11px] font-bold text-slate-400 mb-1">ست برنامه‌ریزی‌شده</label>
+                          <input type="text" dir="ltr" data-day="${day.key}" data-mv="${mv.id}" data-field="sets"
+                            value="${escapeHtml(mv.sets)}" placeholder=""
+                            class="mv-field w-full bg-[#0f172a] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none transition" />
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold text-slate-400 mb-1">تکرار برنامه‌ریزی‌شده</label>
+                          <input type="text" dir="ltr" data-day="${day.key}" data-mv="${mv.id}" data-field="reps"
+                            value="${escapeHtml(mv.reps)}" placeholder=""
+                            class="mv-field w-full bg-[#0f172a] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-emerald-300 focus:outline-none transition" />
+                        </div>
+                        <div>
+                          <label class="block text-[11px] font-bold text-slate-400 mb-1">وزنه هدف / استراحت / یادداشت</label>
+                          <input type="text" data-day="${day.key}" data-mv="${mv.id}" data-field="rest"
+                            value="${escapeHtml(mv.rest)}" placeholder=""
+                            class="mv-field w-full bg-[#0f172a] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none transition" />
+                        </div>
+                      </div>
+
+                      <!-- بخش اجرای واقعی (Logged / Done) و مقایسه زنده -->
+                      <div class="bg-[#0f172a] border border-emerald-500/25 rounded-2xl p-3.5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="text-xs font-extrabold text-emerald-400">اجرای واقعی (Done)</span>
+                          <span id="vol_${mv.id}" dir="ltr" class="print-badge px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-200">
+                            حجم: ${vol.toLocaleString('en-US')} kg
+                          </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2.5">
+                          <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">ست انجام‌شده</label>
+                            <input type="number" min="0" step="0.5" dir="ltr" data-day="${day.key}" data-mv="${mv.id}" data-field="doneSets"
+                              value="${escapeHtml(mv.doneSets)}" placeholder="0"
+                              class="mv-field w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold text-center text-white focus:outline-none transition" />
+                          </div>
+                          <div>
+                            <label class="block text-[11px] font-bold text-emerald-400 mb-1">تکرار انجام‌شده</label>
+                            <input type="number" min="0" step="1" dir="ltr" data-day="${day.key}" data-mv="${mv.id}" data-field="doneReps"
+                              value="${escapeHtml(mv.doneReps)}" placeholder="0"
+                              class="mv-field w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold text-center text-emerald-300 focus:outline-none transition" />
+                          </div>
+                          <div>
+                            <label class="block text-[11px] font-bold text-sky-400 mb-1">وزنه (kg)</label>
+                            <input type="number" min="0" step="0.5" dir="ltr" data-day="${day.key}" data-mv="${mv.id}" data-field="doneWeight"
+                              value="${escapeHtml(mv.doneWeight)}" placeholder="0"
+                              class="mv-field w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold text-center text-sky-300 focus:outline-none transition" />
+                          </div>
+                        </div>
+
+                        <div id="delta_${mv.id}">
+                          ${delta.html || '<div class="text-[11px] text-slate-500">برای مشاهده اختلاف ست، تکرار و وزنه، یک جلسه در تاریخچه ثبت کنید.</div>'}
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}</div>`;
+
+          return `
+            <section class="print-card bg-[#0f172a] border border-[#1e293b] rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 ${showAllDays && dIdx > 0 ? 'page-break-before' : ''}">
+              <!-- هدر روز -->
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                  <span class="print-badge px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-sm font-black">
+                    ${day.label}
+                  </span>
+                  <span class="text-xs font-bold text-slate-400">
+                    ${day.isRest ? 'روز استراحت' : `${toPersianDigits(day.movements.length)} حرکت`}
+                  </span>
+                </div>
+
+                <div class="no-print flex flex-wrap items-center gap-2.5">
+                  <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+                    <input type="checkbox" data-rest-day="${day.key}" ${day.isRest ? 'checked' : ''}
+                      class="rest-toggle accent-emerald-500 w-4 h-4 rounded cursor-pointer" />
+                    <span>روز استراحت</span>
+                  </label>
+                  <button type="button" data-add-day="${day.key}" ${day.isRest ? 'disabled' : ''}
+                    class="add-mv-btn px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 text-xs sm:text-sm font-extrabold transition cursor-pointer">
+                    + افزودن حرکت
+                  </button>
+                </div>
+              </div>
+
+              <!-- نوار مقایسه چندبازه و دکمه ثبت در تاریخچه -->
+              <div class="no-print bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <label class="text-xs font-bold text-slate-300">مقایسه با:</label>
+                  <select data-compare-day="${day.key}"
+                    class="compare-select bg-[#0f172a] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none transition">
+                    ${compareOptions}
+                  </select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <input type="date" dir="ltr" data-date-day="${day.key}" value="${logDate}"
+                    class="log-date-input bg-[#0f172a] border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs font-bold text-slate-200 focus:outline-none transition" />
+                  <button type="button" data-save-snap="${day.key}" ${day.isRest || day.movements.length === 0 ? 'disabled' : ''}
+                    class="save-snap-btn px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 disabled:opacity-40 text-xs font-extrabold transition cursor-pointer">
+                    ثبت در تاریخچه
+                  </button>
+                </div>
+              </div>
+
+              ${movementsHtml}
+            </section>
+          `;
+        }).join('');
+      }
+
+      // رندر مودال تاریخچه گروه‌بندی‌شده بر اساس روز
+      function renderHistoryModal() {
+        historyModalSubtitle.textContent = `مجموع رکوردهای ذخیره‌شده: ${toPersianDigits(historySnapshots.length)} جلسه`;
+        if (historySnapshots.length === 0) {
+          historyModalList.innerHTML = `
+            <div class="bg-slate-950/70 border border-dashed border-slate-700 rounded-2xl p-8 text-center space-y-2">
+              <p class="text-sm font-bold text-slate-300">هنوز هیچ جلسه‌ای در تاریخچه ثبت نشده است.</p>
+              <p class="text-xs text-slate-500">پس از ثبت ست، تکرار و وزنه، روی دکمه «ثبت در تاریخچه» در هر روز بزنید.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const groupsHtml = DAYS_META.map(meta => {
+          const snaps = getDaySnapshots(meta.key);
+          if (!snaps.length) return '';
+          return `
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <h3 class="text-sm font-extrabold text-emerald-400">${meta.label}</h3>
+                <span class="text-[11px] font-bold text-slate-400">${toPersianDigits(snaps.length)} جلسه</span>
+              </div>
+              <div class="space-y-2">
+                ${snaps.map(snap => {
+                  const st = computeDayStats(snap.movements);
+                  return `
+                    <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(snap.dateFa)}</span>
+                          <span dir="ltr" class="text-[11px] text-slate-500">${escapeHtml(snap.dateISO)}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400">
+                          ${toPersianDigits(snap.movements.length)} حرکت • ${st.doneSets} ست انجام‌شده • حجم: <span dir="ltr" class="text-sky-300 font-bold">${st.totalVolume.toLocaleString('en-US')} kg</span>
+                        </div>
+                      </div>
+                      <button type="button" data-del-snap="${snap.id}"
+                        class="del-snap-btn px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-bold transition cursor-pointer">
+                        حذف
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).filter(Boolean).join('');
+
+        historyModalList.innerHTML = groupsHtml;
+      }
+
+      function renderAll() {
+        clientNameInput.value = plan.clientName;
+        planTitleInput.value = plan.planTitle;
+        coachNoteInput.value = plan.coachNote;
+        updatePrintHeader();
+        renderSummaryStrip();
+        renderDayTabs();
+        renderDays();
+      }
+
+      // ذخیره خودکار فیلدهای کلی بدون re-render
+      [
+        [clientNameInput, 'clientName'],
+        [planTitleInput, 'planTitle'],
+        [coachNoteInput, 'coachNote'],
+      ].forEach(([el, key]) => {
+        el.addEventListener('input', () => {
+          plan[key] = el.value;
+          saveJSON(STORAGE_KEY_PLAN, plan);
+          updatePrintHeader();
+        });
+      });
+
+      // مدیریت Focus-Safe تمام ورودی‌های حرکات (بدون re-render کل لیست)
+      daysContainer.addEventListener('input', (e) => {
+        const fieldEl = e.target.closest('.mv-field');
+        if (!fieldEl) return;
+
+        const day = plan.days.find(d => d.key === fieldEl.dataset.day);
+        const mv = day && day.movements.find(item => item.id === fieldEl.dataset.mv);
+        if (!mv) return;
+
+        mv[fieldEl.dataset.field] = fieldEl.value;
+        saveJSON(STORAGE_KEY_PLAN, plan);
+
+        // به‌روزرسانی آنی حجم و دلتا فقط روی همان کارت
+        const volEl = document.getElementById(`vol_${mv.id}`);
+        if (volEl) {
+          volEl.textContent = `حجم: ${computeMovementVolume(mv).toLocaleString('en-US')} kg`;
+        }
+        const deltaEl = document.getElementById(`delta_${mv.id}`);
+        if (deltaEl) {
+          const delta = getMovementDelta(day.key, mv);
+          deltaEl.innerHTML = delta.html || '<div class="text-[11px] text-slate-500">برای مشاهده اختلاف ست، تکرار و وزنه، یک جلسه در تاریخچه ثبت کنید.</div>';
+        }
+        renderSummaryStrip();
+      });
+
+      daysContainer.addEventListener('change', (e) => {
+        const restToggle = e.target.closest('.rest-toggle');
+        if (restToggle) {
+          const day = plan.days.find(d => d.key === restToggle.dataset.restDay);
+          if (!day) return;
+          day.isRest = restToggle.checked;
+          saveJSON(STORAGE_KEY_PLAN, plan);
+          renderDayTabs();
+          renderSummaryStrip();
+          renderDays();
+          return;
+        }
+
+        const compareSelect = e.target.closest('.compare-select');
+        if (compareSelect) {
+          compareModeByDay[compareSelect.dataset.compareDay] = compareSelect.value;
+          renderSummaryStrip();
+          renderDays();
+          return;
+        }
+
+        const dateInp = e.target.closest('.log-date-input');
+        if (dateInp) {
+          logDateByDay[dateInp.dataset.dateDay] = dateInp.value || getTodayISO();
+          if (compareModeByDay[dateInp.dataset.dateDay] === 'week' || compareModeByDay[dateInp.dataset.dateDay] === 'month') {
+            renderSummaryStrip();
+            renderDays();
+          }
+        }
+      });
+
+      daysContainer.addEventListener('click', (e) => {
+        // افزودن حرکت کاملاً خالی
+        const addBtn = e.target.closest('.add-mv-btn');
+        if (addBtn) {
+          const day = plan.days.find(d => d.key === addBtn.dataset.addDay);
+          if (!day || day.isRest) return;
+          day.movements.push(normalizeMovement({}));
+          saveJSON(STORAGE_KEY_PLAN, plan);
+          renderDayTabs();
+          renderSummaryStrip();
+          renderDays();
+          return;
+        }
+
+        // حذف حرکت
+        const delBtn = e.target.closest('.del-mv-btn');
+        if (delBtn) {
+          const day = plan.days.find(d => d.key === delBtn.dataset.delDay);
+          if (!day) return;
+          day.movements = day.movements.filter(item => item.id !== delBtn.dataset.delId);
+          saveJSON(STORAGE_KEY_PLAN, plan);
+          renderDayTabs();
+          renderSummaryStrip();
+          renderDays();
+          showToast('حرکت حذف شد.');
+          return;
+        }
+
+        // جابه‌جایی بالا/پایین
+        const moveBtn = e.target.closest('.move-mv-btn');
+        if (moveBtn) {
+          const day = plan.days.find(d => d.key === moveBtn.dataset.moveDay);
+          if (!day) return;
+          const idx = day.movements.findIndex(item => item.id === moveBtn.dataset.moveId);
+          const target = idx + Number(moveBtn.dataset.dir);
+          if (idx < 0 || target < 0 || target >= day.movements.length) return;
+          const [moved] = day.movements.splice(idx, 1);
+          day.movements.splice(target, 0, moved);
+          saveJSON(STORAGE_KEY_PLAN, plan);
+          renderDays();
+          return;
+        }
+
+        // ثبت دائمی روز فعال در تاریخچه
+        const saveSnapBtn = e.target.closest('.save-snap-btn');
+        if (saveSnapBtn) {
+          const dayKey = saveSnapBtn.dataset.saveSnap;
+          const day = plan.days.find(d => d.key === dayKey);
+          if (!day || day.isRest || !day.movements.length) return;
+
+          const dateISO = logDateByDay[dayKey] || getTodayISO();
+          const newSnap = {
+            id: createId('snap'),
+            dayKey,
+            dateISO,
+            dateFa: formatDateFa(dateISO),
+            movements: JSON.parse(JSON.stringify(day.movements)).map(normalizeMovement),
+          };
+          historySnapshots.unshift(newSnap);
+          historySnapshots.sort((a, b) => b.dateISO.localeCompare(a.dateISO) || b.id.localeCompare(a.id));
+          saveJSON(STORAGE_KEY_HISTORY, historySnapshots);
+          renderSummaryStrip();
+          renderDays();
+          showToast(`جلسه ${day.label} (${newSnap.dateFa}) در تاریخچه ذخیره شد.`);
+        }
+      });
+
+      // تب‌های روزها
+      dayTabsContainer.addEventListener('click', (e) => {
+        const tab = e.target.closest('.day-tab-btn');
+        if (!tab) return;
+        activeDayKey = tab.dataset.dayTab;
+        showAllDays = false;
+        renderDayTabs();
+        renderSummaryStrip();
+        renderDays();
+      });
+
+      viewAllToggleBtn.addEventListener('click', () => {
+        showAllDays = !showAllDays;
+        renderDayTabs();
+        renderSummaryStrip();
+        renderDays();
+      });
+
+      // مودال تاریخچه و پشتیبان‌گیری
+      openHistoryModalBtn.addEventListener('click', () => {
+        renderHistoryModal();
+        historyModal.classList.remove('hidden');
+      });
+      closeHistoryModalBtn.addEventListener('click', () => historyModal.classList.add('hidden'));
+      historyModal.addEventListener('click', (e) => {
+        if (e.target === historyModal) historyModal.classList.add('hidden');
+      });
+
+      historyModalList.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.del-snap-btn');
+        if (!delBtn) return;
+        historySnapshots = historySnapshots.filter(s => s.id !== delBtn.dataset.delSnap);
+        saveJSON(STORAGE_KEY_HISTORY, historySnapshots);
+        renderHistoryModal();
+        renderSummaryStrip();
+        renderDays();
+        showToast('رکورد از تاریخچه حذف شد.');
+      });
+
+      // دانلود فایل پشتیبان JSON
+      exportBackupBtn.addEventListener('click', () => {
+        const payload = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          plan,
+          historySnapshots,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gym-plan-backup-${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('فایل پشتیبان JSON دانلود شد.');
+      });
+
+      // بازیابی از فایل JSON
+      importBackupInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (parsed.plan) {
+              plan = normalizePlan(parsed.plan);
+              saveJSON(STORAGE_KEY_PLAN, plan);
+            }
+            if (Array.isArray(parsed.historySnapshots)) {
+              historySnapshots = normalizeHistory(parsed.historySnapshots);
+              saveJSON(STORAGE_KEY_HISTORY, historySnapshots);
+            } else if (Array.isArray(parsed)) {
+              historySnapshots = normalizeHistory(parsed);
+              saveJSON(STORAGE_KEY_HISTORY, historySnapshots);
+            }
+            renderAll();
+            renderHistoryModal();
+            showToast('پشتیبان با موفقیت بازیابی شد.');
+          } catch {
+            showToast('فایل انتخاب‌شده معتبر نیست.', true);
+          } finally {
+            importBackupInput.value = '';
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // کپی متن برنامه + اختلاف‌های مقایسه
+      function buildExportText() {
+        const lines = [
+          `🏋️ ${plan.planTitle || 'برنامه تمرینی'}`,
+          `👤 شاگرد: ${plan.clientName || 'ثبت نشده'}`,
+          plan.coachNote ? `📝 یادداشت مربی: ${plan.coachNote}` : '',
+          '━━━━━━━━━━━━━━',
+        ].filter(Boolean);
+
+        plan.days.forEach(day => {
+          lines.push(`\n📅 ${day.label}:`);
+          if (day.isRest) {
+            lines.push('  • روز استراحت');
+            return;
+          }
+          if (!day.movements.length) {
+            lines.push('  • خالی');
+            return;
+          }
+          day.movements.forEach((mv, i) => {
+            const doneText = (mv.doneSets || mv.doneReps || mv.doneWeight)
+              ? ` | اجرا: ${mv.doneSets || 0} ست × ${mv.doneReps || 0} تکرار @ ${mv.doneWeight || 0}kg`
+              : '';
+            lines.push(`  ${i + 1}. ${mv.name || 'حرکت بدون نام'} — ${mv.sets || '-'} ست × ${mv.reps || '-'}${mv.rest ? ` (${mv.rest})` : ''}${doneText}`);
+            const delta = getMovementDelta(day.key, mv);
+            if (delta.plain) lines.push(`     ${delta.plain}`);
+          });
+        });
+
+        return lines.join('\n');
+      }
+
+      copyPlanBtn.addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = buildExportText();
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          const ok = document.execCommand('copy');
+          if (ok) {
+            copyPlanLabel.textContent = 'کپی شد! ✅';
+            showToast('متن برنامه و مقایسه کپی شد.');
+            setTimeout(() => { copyPlanLabel.textContent = 'کپی متن برنامه'; }, 2000);
+          } else {
+            showToast('امکان کپی خودکار نبود.', true);
+          }
+        } catch {
+          showToast('امکان کپی خودکار نبود.', true);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      });
+
+      // چاپ / PDF
+      printPlanBtn.addEventListener('click', () => {
+        const prevAll = showAllDays;
+        showAllDays = true;
+        renderDays();
+        setTimeout(() => {
+          window.print();
+          showAllDays = prevAll;
+          renderDayTabs();
+          renderDays();
+        }, 80);
+      });
+
+      // مودال «برنامه جدید»
+      openResetModalBtn.addEventListener('click', () => resetConfirmModal.classList.remove('hidden'));
+      cancelResetBtn.addEventListener('click', () => resetConfirmModal.classList.add('hidden'));
+      resetConfirmModal.addEventListener('click', (e) => {
+        if (e.target === resetConfirmModal) resetConfirmModal.classList.add('hidden');
+      });
+
+      resetActiveDayBtn.addEventListener('click', () => {
+        const day = plan.days.find(d => d.key === activeDayKey);
+        if (day) {
+          day.movements = [];
+          day.isRest = false;
+          saveJSON(STORAGE_KEY_PLAN, plan);
+        }
+        resetConfirmModal.classList.add('hidden');
+        renderAll();
+        showToast('روز فعال خالی شد (تاریخچه حفظ شد).');
+      });
+
+      resetAllDaysBtn.addEventListener('click', () => {
+        plan = createEmptyPlan();
+        saveJSON(STORAGE_KEY_PLAN, plan);
+        resetConfirmModal.classList.add('hidden');
+        renderAll();
+        showToast('کل هفته خالی شد (تاریخچه حفظ شد).');
+      });
+
+      // راه‌اندازی اولیه
+      renderAll();
+    });
+  </script>
+</body>
+</html>
